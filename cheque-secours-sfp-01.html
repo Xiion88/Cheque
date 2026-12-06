@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Chèque Secours SFP 01 — أداة الكتابة على الاستمارة الرسمية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#eef1f4; --panel:#ffffff; --panel2:#f7f9fb; --line:#d5dde4;
+    --text:#16222e; --muted:#5a6b7a; --navy:#0d3b66; --navy2:#0a2e50;
+    --yellow:#f5c518; --yellow-soft:#fdf3c7; --accent:#0d6e5f;
+    --danger:#b3261e; --ink:#17258f;
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10161c; --panel:#18222c; --panel2:#1e2a36; --line:#33424f;
+      --text:#e8eef3; --muted:#9db0bf; --navy:#7db3e8; --navy2:#a9ccf2;
+      --yellow:#f5c518; --yellow-soft:#3a3312; --accent:#4cc2ab;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Cairo",system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65}
+  button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.25rem}
+  h1,h2,h3{line-height:1.35;margin:0}
+  a{color:var(--navy)}
+  @media (prefers-color-scheme: dark){ a{color:var(--navy)} }
+
+  /* ---------- header ---------- */
+  header.top{background:var(--navy2);color:#fff;padding:18px 16px 14px;border-bottom:5px solid var(--yellow)}
+  @media (prefers-color-scheme: dark){ header.top{background:#0b2237} }
+  header.top .wrap{max-width:1240px;margin:0 auto}
+  header.top h1{font-size:1.45rem;font-weight:900}
+  header.top h1 .fr{font-size:1rem;font-weight:700;color:var(--yellow);letter-spacing:.02em}
+  header.top p{margin:6px 0 0;color:#dbe7f2;font-size:.98rem;max-width:70ch}
+  header.top p b{color:#fff}
+
+  main{max-width:1240px;margin:0 auto;padding:14px 12px 40px}
+
+  /* ---------- steps ---------- */
+  .steps{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 16px;padding:0;list-style:none}
+  .steps li{flex:1 1 220px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:10px 14px;display:flex;gap:10px;align-items:flex-start}
+  .steps .n{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--yellow);color:#221d00;
+    font-weight:900;display:grid;place-items:center;font-size:1rem}
+  .steps b{display:block;font-size:.98rem}
+  .steps span{font-size:.86rem;color:var(--muted)}
+
+  /* ---------- workspace ---------- */
+  .workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+  @media (max-width:920px){ .workspace{grid-template-columns:1fr} }
+
+  /* editor */
+  .editor{display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px 16px}
+  .card>h2{font-size:1.06rem;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .card>h2 .tag{margin-inline-start:auto;font-size:.72rem;font-weight:700;color:#4a3d00;background:var(--yellow-soft);
+    border:1px solid var(--yellow);padding:1px 8px;border-radius:99px}
+  .card .hint{font-size:.85rem;color:var(--muted);margin:0 0 10px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+  .grid3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px 12px}
+  @media (max-width:560px){ .grid2,.grid3{grid-template-columns:1fr} .grid3 .keep{grid-template-columns:2fr 1fr} }
+  label.f{display:block;font-size:.86rem;font-weight:700}
+  label.f small{display:block;font-weight:600;color:var(--muted);font-size:.76rem}
+  label.f .req{color:var(--danger);font-weight:900}
+  input[type="text"],input[type="number"],input[type="tel"],input[type="email"],input[type="date"],textarea,select{
+    width:100%;margin-top:4px;padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;
+    background:var(--panel2);color:var(--text);font:inherit;font-size:.95rem}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--yellow);border-color:var(--navy)}
+  textarea{resize:vertical}
+  .ltr{direction:ltr;text-align:left}
+  .ops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media (max-width:480px){ .ops{grid-template-columns:1fr} }
+  .op{display:flex;gap:9px;align-items:flex-start;background:var(--panel2);border:1.5px solid var(--line);
+    border-radius:10px;padding:8px 10px;cursor:pointer;font-size:.9rem;font-weight:700;min-height:2.75rem}
+  .op input{width:20px;height:20px;margin-top:3px;accent-color:var(--navy);flex:0 0 auto}
+  .op small{display:block;font-weight:600;color:var(--muted);font-size:.75rem}
+  .op:has(input:checked){border-color:var(--navy);background:var(--yellow-soft)}
+  .releve-dates{display:none;margin-top:10px}
+  .releve-dates.show{display:grid}
+  .rowbtns{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{border:0;border-radius:11px;padding:10px 18px;font:inherit;font-weight:800;cursor:pointer;font-size:1rem;min-height:3rem}
+  /* ---------- print bar & print button ---------- */
+  .print-bar{position:sticky;top:0;z-index:60;background:var(--panel);border-bottom:3px solid var(--yellow);box-shadow:0 4px 16px rgba(0,0,0,.12);padding:10px 12px}
+  .print-bar-inner{max-width:1240px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .btn-print{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--navy);color:#fff;border:0;border-radius:12px;padding:14px 26px;font:inherit;font-weight:900;font-size:1.15rem;cursor:pointer;min-height:3.4rem;box-shadow:0 3px 10px rgba(13,59,102,.35);flex:1 1 320px}
+  .btn-print:hover{background:var(--navy2)}
+  .btn-print:active{transform:scale(.99)}
+  .btn-print svg{width:26px;height:26px;flex:0 0 auto}
+  .btn-print.small{flex:0 0 auto;font-size:1rem;padding:10px 18px;min-height:3rem}
+  .print-bar-hint{font-size:.9rem;color:var(--muted);flex:1 1 260px;line-height:1.5}
+  .print-bar-hint b{color:var(--text)}
+  @media (max-width:640px){ .btn-print{flex-basis:100%;font-size:1.1rem} .print-bar-hint{text-align:center} }
+  .print-how{background:var(--yellow-soft);border:1.5px solid var(--yellow);border-radius:11px;
+    padding:10px 14px;font-size:.93rem;margin-top:12px}
+  .print-how b{color:var(--navy)}
+  .btn-ghost{background:var(--panel);color:var(--text);border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--navy)}
+  .calib .slider-row{display:grid;grid-template-columns:130px 1fr 58px;gap:10px;align-items:center;margin-top:8px;font-size:.88rem;font-weight:700}
+  .calib output{text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px 4px;font-weight:800}
+  input[type="range"]{width:100%;accent-color:var(--navy);min-height:2.25rem}
+  .switch{display:flex;gap:9px;align-items:center;font-size:.9rem;font-weight:700;cursor:pointer;padding:6px 0}
+  .switch input{width:20px;height:20px;accent-color:var(--navy)}
+
+  /* preview */
+  .preview-panel{position:sticky;top:12px}
+  @media (max-width:920px){ .preview-panel{position:static} }
+  .preview-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .preview-head h2{font-size:1.06rem;font-weight:800;color:var(--navy)}
+  .preview-head .badge{font-size:.75rem;font-weight:800;background:var(--accent);color:#fff;border-radius:99px;padding:2px 10px}
+  .sheet-wrap{background:#8b98a3;border-radius:10px;padding:10px}
+  @media (prefers-color-scheme: dark){ .sheet-wrap{background:#2a3742} }
+  #sheet{position:relative;width:100%;aspect-ratio:210/297;background:#fff;color:#000;
+    container-type:inline-size;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.25);
+    font-family:"Cairo",Arial,sans-serif}
+  #sheet.hide-guides .guides{display:none}
+  .guides{position:absolute;inset:0;pointer-events:none}
+  .gbox{position:absolute;border:1.2px dashed #b9c2c9;border-radius:2px}
+  .ghead{position:absolute;background:#fdf3c7;border-bottom:1px solid #e4d488;color:#8a7a1e;
+    font-size:1.55cqw;font-weight:700;padding:.4cqw 1cqw;white-space:nowrap;overflow:hidden}
+  .glab{position:absolute;color:#a7b2ba;font-size:1.5cqw;font-weight:600;white-space:nowrap}
+  .gcheck{position:absolute;width:2.6cqw;height:2.6cqw;border:1.1px solid #9fb0bc;border-radius:.4cqw}
+  .gline{position:absolute;border-bottom:1px dotted #c3ced5}
+  .gscissors{position:absolute;left:0;right:0;border-top:1.4px dashed #98a6b0;color:#98a6b0;font-size:1.6cqw}
+  #vals{position:absolute;inset:0}
+  .pf{position:absolute;color:var(--ink,#17258f);font-weight:700;line-height:1.3;white-space:pre-wrap;word-break:break-word}
+  .pf.num{font-family:"Courier New",monospace;letter-spacing:.06em}
+  .pf.big{font-size:3.1cqw;font-weight:900}
+  .pf.base{font-size:1.95cqw}
+  .pf.small{font-size:1.7cqw}
+  .pf.check{font-size:2.6cqw;font-weight:900;line-height:1}
+  #sheet.drag-on .pf{cursor:move;outline:1px dashed rgba(23,37,143,.45);touch-action:none}
+  .preview-note{font-size:.85rem;color:var(--muted);margin-top:8px}
+
+  /* analysis */
+  section.analysis{margin-top:30px}
+  section.analysis>h2,section.tips>h2{font-size:1.25rem;font-weight:900;color:var(--navy);margin-bottom:6px}
+  section.analysis>p{color:var(--muted);margin:0 0 12px;max-width:75ch}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+  details summary{cursor:pointer;padding:12px 16px;font-weight:800;font-size:1rem;min-height:3rem;display:flex;align-items:center}
+  details summary:hover{background:var(--panel2)}
+  details .body{padding:2px 16px 14px}
+  details table{width:100%;border-collapse:collapse;font-size:.9rem}
+  details th,details td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;vertical-align:top}
+  details th{color:var(--navy);font-weight:800;white-space:nowrap}
+  details td.fr{white-space:nowrap;font-weight:700}
+  .pill{display:inline-block;font-size:.72rem;font-weight:800;border-radius:99px;padding:0 8px;border:1px solid}
+  .pill.req{color:var(--danger);border-color:var(--danger)}
+  .pill.cond{color:#8a6d00;border-color:var(--yellow);background:var(--yellow-soft)}
+  .pill.opt{color:var(--muted);border-color:var(--line)}
+  @media (max-width:640px){
+    details table,details tbody,details tr,details td,details th{display:block;width:100%}
+    details th{border-bottom:0;padding-bottom:0}
+    details td{padding-top:2px}
+    details tr{border-bottom:1px solid var(--line);padding:4px 0}
+  }
+  section.tips{margin-top:26px}
+  .tips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+  .tip{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;font-size:.92rem}
+  .tip b{display:block;margin-bottom:4px;color:var(--navy)}
+  footer{margin-top:30px;font-size:.85rem;color:var(--muted);text-align:center}
+  footer a{font-weight:700}
+
+  /* ---------- PRINT : الكتابة فقط ---------- */
+  @page{size:A4;margin:0}
+  @media print{
+    html,body{background:#fff !important;margin:0 !important;padding:0 !important}
+    .screen-only{display:none !important}
+    main{max-width:none;margin:0;padding:0}
+    .workspace{display:block}
+    .preview-panel{position:static !important}
+    .sheet-wrap{background:none;padding:0;border-radius:0}
+    #sheetWrap{position:fixed;top:0;left:0;width:210mm;height:297mm}
+    #sheet{width:210mm;height:297mm;box-shadow:none;overflow:visible}
+    .guides{display:none !important}
+    .pf{outline:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="top screen-only">
+  <div class="wrap">
+    <h1>استمارة SFP 01 — الكتابة على ورقة بريد الجزائر <span class="fr" dir="ltr">Chèque de secours · Opérations financières postales</span></h1>
+    <p>هذه الأداة <b>لا تطبع الاستمارة</b>: الورقة الرسمية تبقى ورقة بريد الجزائر. أنت تكتب هنا، وعند الطباعة تخرج <b>كتابتك فقط</b> في مواضعها الصحيحة، فتضع الورقة الرسمية الفارغة في الطابعة وتُطبع عليها مباشرة.</p>
+  </div>
+</header>
+
+<div class="print-bar screen-only" role="region" aria-label="زر الطباعة">
+  <div class="print-bar-inner">
+    <button type="button" class="btn-print js-print" id="btnPrintTop">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      اطبع الكتابة فقط
+    </button>
+    <span class="print-bar-hint">ضع <b>ورقة SFP 01 الفارغة</b> في الطابعة ثم اضغط هذا الزر — ستخرج كتابتك وحدها، بلا خلفية ولا إطار. الزر نفسه لا يُطبع.</span>
+  </div>
+</div>
+
+<main>
+  <ol class="steps screen-only">
+    <li><span class="n">1</span><div><b>اكتب في الخانات</b><span>املأ الأقسام بالترتيب، وعلّم نوع العملية المطلوبة.</span></div></li>
+    <li><span class="n">2</span><div><b>عاين المواضع</b><span>كتابتك تظهر على المعاينة الخفيفة في نفس أماكنها على الورقة.</span></div></li>
+    <li><span class="n">3</span><div><b>اطبع على الورقة الرسمية</b><span>ضع ورقة SFP 01 الفارغة في الطابعة واضغط زر «اطبع الكتابة فقط» في الأعلى — تخرج الكتابة فقط.</span></div></li>
+  </ol>
+
+  <div class="workspace">
+    <!-- ================= EDITOR ================= -->
+    <form class="editor screen-only" id="editor" autocomplete="off" onsubmit="return false">
+
+      <section class="card">
+        <h2>أ — نوع العملية <span class="tag" dir="ltr">(2) Cocher la ou les cases</span></h2>
+        <p class="hint">علّم خانة واحدة أو أكثر كما في الورقة. تظهر علامة ✕ في الخانة المختارة عند الطباعة.</p>
+        <div class="ops" id="ops">
+          <label class="op"><input type="checkbox" data-op="retrait"><span>سحب<small dir="ltr">Retrait</small></span></label>
+          <label class="op"><input type="checkbox" data-op="solde"><span>طلب الرصيد<small dir="ltr">Demande de solde</small></span></label>
+          <label class="op"><input type="checkbox" data-op="virement"><span>تحويل من حساب إلى حساب<small dir="ltr">Virement de compte à compte</small></span></label>
+          <label class="op"><input type="checkbox" data-op="carnet"><span>طلب دفتر الصكوك<small dir="ltr">Commande de carnet</small></span></label>
+          <label class="op"><input type="checkbox" data-op="versement"><span>دفع في حساب جارٍ (CCP)<small dir="ltr">Versement CCP</small></span></label>
+          <label class="op"><input type="checkbox" data-op="releve"><span>كشف العمليات<small dir="ltr">Relevé des opérations</small></span></label>
+          <label class="op"><input type="checkbox" data-op="emission"><span>إصدار حوالة<small dir="ltr">Émission Mandat</small></span></label>
+          <label class="op"><input type="checkbox" data-op="code"><span>طلب الرمز السري CCP<small dir="ltr">Demande code confidentiel CCP</small></span></label>
+          <label class="op"><input type="checkbox" data-op="rip"><span>طلب كشف الهوية البريدية<small dir="ltr">Demande R.I.P (relevé d'identité postale)</small></span></label>
+        </div>
+        <div class="grid2 releve-dates" id="releveDates">
+          <label class="f">كشف العمليات من تاريخ <small dir="ltr">Relevé du</small>
+            <input type="date" id="in-releveDu"></label>
+          <label class="f">إلى تاريخ <small dir="ltr">au</small>
+            <input type="date" id="in-releveAu"></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>ب — الحساب والمبلغ</h2>
+        <p class="hint">رقم الحساب والمبلغ خانات إجبارية في أغلب العمليات <span dir="ltr">(1) Obligatoire</span>.</p>
+        <div class="grid3">
+          <label class="f">رقم الحساب الجاري <small dir="ltr">Compte n°</small>
+            <input class="ltr num" type="text" inputmode="numeric" id="in-compteMain" placeholder="10 أرقام" maxlength="12"></label>
+          <label class="f">المفتاح <small dir="ltr">Clé</small>
+            <input class="ltr num" type="text" inputmode="numeric" id="in-cleMain" placeholder="رقمان" maxlength="2"></label>
+          <label class="f">رقم إصدار الحوالة <small dir="ltr">N° d'émission du mandat</small>
+            <input class="ltr num" type="text" inputmode="numeric" id="in-mandatNum" placeholder="—"></label>
+        </div>
+        <div class="grid2" style="margin-top:10px">
+          <label class="f">المبلغ بالأرقام (دج) <span class="req">*</span><small dir="ltr">Montant (en chiffres)</small>
+            <input class="ltr num" type="number" id="in-montantChiffres" min="0" step="0.01" placeholder="0.00"></label>
+          <label class="f">المبلغ بالحروف <span class="req">*</span><small dir="ltr">Montant en lettres — يُكتب تلقائياً ويمكن تعديله</small>
+            <textarea class="ltr" id="in-montantLettres" rows="2" placeholder="Ex : Dix mille dinars algériens"></textarea></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>ج — المرسل / الآمر بالدفع <span class="tag" dir="ltr">Expéditeur / Donneur d'ordre (3)</span></h2>
+        <div class="grid2">
+          <label class="f">اللقب <span class="req">*</span><small dir="ltr">Nom</small>
+            <input class="ltr" type="text" id="in-expNom"></label>
+          <label class="f">الاسم <span class="req">*</span><small dir="ltr">Prénom(s)</small>
+            <input class="ltr" type="text" id="in-expPrenom"></label>
+        </div>
+        <label class="f" style="margin-top:10px">العنوان <small dir="ltr">Adresse</small>
+          <input class="ltr" type="text" id="in-expAdresse"></label>
+        <div class="grid2" style="margin-top:10px">
+          <label class="f">رقم الهاتف المحمول <small dir="ltr">Numéro de portable</small>
+            <input class="ltr num" type="tel" id="in-expTel" placeholder="05 / 06 / 07 …"></label>
+          <label class="f">البريد الإلكتروني <small dir="ltr">Adresse e-mail</small>
+            <input class="ltr" type="email" id="in-expEmail"></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>د — المستفيد <span class="tag" dir="ltr">Bénéficiaire (3)</span></h2>
+        <p class="hint">إجباري في حالة الدفع والتحويل وإصدار الحوالة.</p>
+        <div class="grid3">
+          <label class="f">حساب المستفيد <small dir="ltr">Compte n°</small>
+            <input class="ltr num" type="text" inputmode="numeric" id="in-benCompte" maxlength="12"></label>
+          <label class="f">المفتاح <small dir="ltr">Clé</small>
+            <input class="ltr num" type="text" inputmode="numeric" id="in-benCle" maxlength="2"></label>
+          <span></span>
+        </div>
+        <div class="grid2" style="margin-top:10px">
+          <label class="f">لقب المستفيد <small dir="ltr">Nom</small>
+            <input class="ltr" type="text" id="in-benNom"></label>
+          <label class="f">اسم المستفيد <small dir="ltr">Prénom(s)</small>
+            <input class="ltr" type="text" id="in-benPrenom"></label>
+        </div>
+        <div class="grid2" style="margin-top:10px">
+          <label class="f">عنوان المستفيد <small dir="ltr">Adresse</small>
+            <input class="ltr" type="text" id="in-benAdresse"></label>
+          <label class="f">هاتف المستفيد <small dir="ltr">Numéro de portable</small>
+            <input class="ltr num" type="tel" id="in-benTel"></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>هـ — الموضوع والتاريخ والإمضاء</h2>
+        <div class="grid2">
+          <label class="f">الموضوع / المراسلة <small dir="ltr">Motif / Correspondance</small>
+            <input class="ltr" type="text" id="in-motif"></label>
+          <label class="f">التاريخ <span class="req">*</span><small dir="ltr">Date</small>
+            <input type="date" id="in-dateOp"></label>
+        </div>
+        <label class="f" style="margin-top:10px">الإمضاء — اكتب الاسم كما توقّع به <small dir="ltr">Signature (1)</small>
+          <input class="ltr" type="text" id="in-signature"></label>
+      </section>
+
+      <section class="card">
+        <h2>و — بطاقة الهوية</h2>
+        <p class="hint">هذا الجزء داخل «الإطار المخصص للمؤسسة البريدية» ويملؤه عادةً موظف البريد. املأه هنا فقط إذا أردت أن يخرج مطبوعاً مع كتابتك.</p>
+        <div class="grid2">
+          <label class="f">نوع البطاقة <small dir="ltr">Pièce d'identité</small>
+            <select id="in-piType">
+              <option value="">— بدون —</option>
+              <option value="C.N.I">بطاقة التعريف الوطنية C.N.I</option>
+              <option value="Passeport">جواز السفر Passeport</option>
+              <option value="Permis de conduire">رخصة السياقة Permis</option>
+            </select></label>
+          <label class="f">رقم البطاقة <small dir="ltr">P.I : N°</small>
+            <input class="ltr num" type="text" id="in-piNum"></label>
+        </div>
+        <div class="grid2" style="margin-top:10px">
+          <label class="f">صدرت بتاريخ <small dir="ltr">Délivré(e) le</small>
+            <input type="date" id="in-piDelivre"></label>
+          <label class="f">عن (الجهة المسلِّمة) <small dir="ltr">Par</small>
+            <input class="ltr" type="text" id="in-piPar"></label>
+        </div>
+      </section>
+
+      <section class="card calib">
+        <h2>ز — ضبط الطباعة والمعايرة</h2>
+        <p class="hint">كل طابعة تختلف قليلاً. جرّب أول مرة على ورقة بيضاء، قارنها بالورقة الرسمية أمام الضوء، ثم حرّك الكتابة من هنا حتى تتطابق.</p>
+        <div class="slider-row"><span>إزاحة أفقية ↔</span><input type="range" id="offX" min="-10" max="10" step="0.5" value="0"><output id="offXVal">0 مم</output></div>
+        <div class="slider-row"><span>إزاحة عمودية ↕</span><input type="range" id="offY" min="-10" max="10" step="0.5" value="0"><output id="offYVal">0 مم</output></div>
+        <div class="slider-row"><span>حجم الكتابة</span><input type="range" id="fontScale" min="80" max="130" step="5" value="100"><output id="fontScaleVal">100%</output></div>
+        <div class="grid2" style="margin-top:10px">
+          <label class="f">لون الحبر
+            <select id="inkColor">
+              <option value="#17258f">أزرق (كقلم الحبر)</option>
+              <option value="#111111">أسود</option>
+            </select></label>
+          <label class="f">اتجاه الورقة في الطابعة
+            <select id="paperFeed">
+              <option>الوجه المطبوع نحو الأعلى</option>
+              <option>الوجه المطبوع نحو الأسفل</option>
+            </select></label>
+        </div>
+        <label class="switch"><input type="checkbox" id="toggleGuides" checked> إظهار الخطوط الإرشادية في المعاينة (لا تُطبع أبداً)</label>
+        <label class="switch"><input type="checkbox" id="toggleDrag"> وضع التحريك: اسحب أي كتابة في المعاينة لضبط موضعها بدقة</label>
+        <div class="print-how">
+          <b>كيف تطبع الكتابة فقط؟</b>
+          ضع الورقة الرسمية الفارغة في الطابعة، ثم اضغط زر <b>«اطبع الكتابة فقط»</b> الكبير في أعلى الصفحة (أو الزر أسفل هذا القسم). ستخرج كتابتك وحدها، بلا أي خلفية أو إطار. يمكنك أيضاً الضغط على <span dir="ltr"><b>Ctrl+P</b></span> من الحاسوب.
+        </div>
+        <div class="rowbtns" style="margin-top:12px">
+          <button type="button" class="btn-print small js-print">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:22px;height:22px"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            اطبع الكتابة فقط
+          </button>
+          <button type="button" class="btn btn-ghost" id="btnClear">مسح كل الخانات</button>
+        </div>
+        <p class="hint" style="margin-top:10px">في نافذة الطباعة: اختر مقاس <b>A4</b>، الهوامش <b>بدون (None)</b>، والمقياس <b>100%</b> — لا تختر «ملاءمة الصفحة Fit to page».</p>
+      </section>
+    </form>
+
+    <!-- ================= PREVIEW ================= -->
+    <aside class="preview-panel">
+      <div class="preview-head screen-only">
+        <h2>المعاينة على الورقة</h2>
+        <span class="badge">يُطبع النص الأزرق فقط</span>
+        <button type="button" class="btn-print small js-print" style="margin-inline-start:auto">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:20px;height:20px"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          طباعة
+        </button>
+      </div>
+      <div class="sheet-wrap" id="sheetWrap">
+        <div id="sheet" dir="ltr">
+          <!-- light guides : screen only, never printed -->
+          <div class="guides" aria-hidden="true">
+            <div class="ghead" style="left:1%;top:1.2%;width:70%">Opérations financières postales — العمليات المالية البريدية</div>
+            <div class="glab" style="left:88%;top:1.4%">SFP 01</div>
+            <div class="glab" style="left:3%;top:8.6%">N° d'émission du mandat (1)</div>
+            <div class="glab" style="left:60%;top:8.6%">Compte n°</div>
+            <div class="glab" style="left:84%;top:8.6%">Clé</div>
+            <div class="gbox" style="left:2%;top:12.5%;width:96%;height:16%"></div>
+            <div class="glab" style="left:71%;top:13.4%">Montant (1) en chiffres :</div>
+            <div class="gcheck" style="left:4%;top:14%"></div><div class="glab" style="left:8%;top:14.1%">Retrait</div>
+            <div class="gcheck" style="left:51%;top:14%"></div><div class="glab" style="left:55%;top:14.1%">Demande de solde</div>
+            <div class="gcheck" style="left:4%;top:16.8%"></div><div class="glab" style="left:8%;top:16.9%">Virement de compte à compte</div>
+            <div class="gcheck" style="left:51%;top:16.8%"></div><div class="glab" style="left:55%;top:16.9%">Commande de carnet</div>
+            <div class="gcheck" style="left:4%;top:19.6%"></div><div class="glab" style="left:8%;top:19.7%">Versement CCP</div>
+            <div class="gcheck" style="left:51%;top:19.6%"></div><div class="glab" style="left:55%;top:19.7%">Relevé des opérations</div>
+            <div class="gcheck" style="left:4%;top:22.4%"></div><div class="glab" style="left:8%;top:22.5%">Émission Mandat</div>
+            <div class="gcheck" style="left:51%;top:22.4%"></div><div class="glab" style="left:55%;top:22.5%">Demande code confidentiel CCP</div>
+            <div class="gcheck" style="left:4%;top:25.2%"></div><div class="glab" style="left:8%;top:25.3%">Demande R.I.P</div>
+            <div class="glab" style="left:4%;top:29.6%">Montant en lettres :</div>
+            <div class="gline" style="left:20%;top:31.6%;width:76%"></div>
+            <div class="gline" style="left:4%;top:34.4%;width:92%"></div>
+            <div class="gbox" style="left:2%;top:37%;width:47%;height:17%"></div>
+            <div class="ghead" style="left:2%;top:37%;width:47%">(3) Expéditeur / Donneur d'ordre</div>
+            <div class="glab" style="left:4%;top:40.4%">Nom :</div>
+            <div class="glab" style="left:4%;top:43.4%">Prénom(s) :</div>
+            <div class="glab" style="left:4%;top:46.4%">Adresse :</div>
+            <div class="glab" style="left:4%;top:50.4%">N° portable :</div>
+            <div class="glab" style="left:4%;top:52.9%">E-mail :</div>
+            <div class="gbox" style="left:51%;top:37%;width:47%;height:17%"></div>
+            <div class="ghead" style="left:51%;top:37%;width:47%">(3) Bénéficiaire — Compte n° / Clé</div>
+            <div class="glab" style="left:53%;top:40.4%">Nom :</div>
+            <div class="glab" style="left:53%;top:43.4%">Prénom(s) :</div>
+            <div class="glab" style="left:53%;top:46.4%">Adresse :</div>
+            <div class="glab" style="left:53%;top:50.4%">N° portable :</div>
+            <div class="glab" style="left:3%;top:56%">(3) Motif / Correspondance</div>
+            <div class="glab" style="left:76%;top:56%">Date</div>
+            <div class="glab" style="left:76%;top:60.5%">Signature (1)</div>
+            <div class="gbox" style="left:2%;top:64%;width:96%;height:13%"></div>
+            <div class="ghead" style="left:2%;top:64%;width:96%">Cadre réservé à l'établissement postal — إطار مخصص للمؤسسة البريدية</div>
+            <div class="glab" style="left:4%;top:67.6%">Description pièce d'identité :</div>
+            <div class="glab" style="left:4%;top:70.4%">P.I : N° :</div>
+            <div class="glab" style="left:4%;top:73.2%">Délivré(e) le :</div>
+            <div class="glab" style="left:40%;top:73.2%">Par :</div>
+            <div class="glab" style="left:74%;top:67.6%">T.A.D</div>
+            <div class="glab" style="left:74%;top:71%">Visa de l'agent payeur</div>
+            <div class="glab" style="left:3%;top:78.4%">(1) Obligatoire &nbsp;(2) Cocher la ou les cases &nbsp;(3) Obligatoire dans le cas d'un versement</div>
+            <div class="gscissors" style="top:82%">✂ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>
+            <div class="ghead" style="left:2%;top:83.4%;width:50%">Reçu de l'opération — وصل العملية</div>
+          </div>
+
+          <!-- printed values only -->
+          <div id="vals">
+            <span class="pf base num" data-f="mandatNum" style="left:29.5%;top:9.3%"></span>
+            <span class="pf base num" data-f="compteMain" style="left:70.5%;top:9.3%"></span>
+            <span class="pf base num" data-f="cleMain" style="left:88.5%;top:9.3%"></span>
+
+            <span class="pf check" data-opmark="retrait" style="left:4.1%;top:13.7%;display:none">✕</span>
+            <span class="pf check" data-opmark="virement" style="left:4.1%;top:16.5%;display:none">✕</span>
+            <span class="pf check" data-opmark="versement" style="left:4.1%;top:19.3%;display:none">✕</span>
+            <span class="pf check" data-opmark="emission" style="left:4.1%;top:22.1%;display:none">✕</span>
+            <span class="pf check" data-opmark="rip" style="left:4.1%;top:24.9%;display:none">✕</span>
+            <span class="pf check" data-opmark="solde" style="left:51.1%;top:13.7%;display:none">✕</span>
+            <span class="pf check" data-opmark="carnet" style="left:51.1%;top:16.5%;display:none">✕</span>
+            <span class="pf check" data-opmark="releve" style="left:51.1%;top:19.3%;display:none">✕</span>
+            <span class="pf check" data-opmark="code" style="left:51.1%;top:22.1%;display:none">✕</span>
+
+            <span class="pf small num" data-f="relevePeriode" style="left:74%;top:20.6%"></span>
+            <span class="pf big num" data-f="montantChiffres" style="left:71%;top:15.6%;width:26%"></span>
+            <span class="pf base" data-f="montantLettres" style="left:19%;top:29.9%;width:78%"></span>
+
+            <span class="pf base" data-f="expNom" style="left:11%;top:39.6%;width:37%"></span>
+            <span class="pf base" data-f="expPrenom" style="left:15%;top:42.6%;width:33%"></span>
+            <span class="pf base" data-f="expAdresse" style="left:13%;top:45.6%;width:35%"></span>
+            <span class="pf base num" data-f="expTel" style="left:16%;top:49.6%;width:32%"></span>
+            <span class="pf small" data-f="expEmail" style="left:12%;top:52.1%;width:36%"></span>
+
+            <span class="pf base num" data-f="benCompte" style="left:70%;top:36.9%;width:19%"></span>
+            <span class="pf base num" data-f="benCle" style="left:91%;top:36.9%;width:7%"></span>
+            <span class="pf base" data-f="benNom" style="left:60%;top:39.6%;width:37%"></span>
+            <span class="pf base" data-f="benPrenom" style="left:64%;top:42.6%;width:33%"></span>
+            <span class="pf base" data-f="benAdresse" style="left:62%;top:45.6%;width:35%"></span>
+            <span class="pf base num" data-f="benTel" style="left:65%;top:49.6%;width:32%"></span>
+
+            <span class="pf base" data-f="motif" style="left:4%;top:57.4%;width:66%"></span>
+            <span class="pf base num" data-f="dateOp" style="left:80%;top:55.6%;width:17%"></span>
+            <span class="pf base" data-f="signature" style="left:80%;top:61.8%;width:17%"></span>
+
+            <span class="pf base num" data-f="piLine" style="left:13%;top:69.6%;width:45%"></span>
+            <span class="pf base num" data-f="piDelivre" style="left:15%;top:72.4%;width:20%"></span>
+            <span class="pf base" data-f="piPar" style="left:45%;top:72.4%;width:24%"></span>
+
+            <span class="pf small" data-f="receiptOp" style="left:4%;top:86%;width:55%"></span>
+            <span class="pf base" data-f="receiptNom" style="left:4%;top:89%;width:55%"></span>
+            <span class="pf big num" data-f="receiptMontant" style="left:71%;top:86.5%;width:26%"></span>
+            <span class="pf small num" data-f="receiptDate" style="left:80%;top:91%;width:17%"></span>
+          </div>
+        </div>
+      </div>
+      <p class="preview-note screen-only">الخطوط والعناوين الرمادية والصفراء الخفيفة للمساعدة على التموضع فقط — <b>لن تُطبع</b>. عند الطباعة ستخرج الكتابة الزرقاء وحدها على ورقتك الرسمية. فعّل «وضع التحريك» إذا أردت سحب أي خانة لضبط موضعها.</p>
+    </aside>
+  </div>
+
+  <!-- ================= ANALYSIS ================= -->
+  <section class="analysis screen-only">
+    <h2>التحليل الكامل لخانات الاستمارة SFP 01</h2>
+    <p>كل خانة في الورقة الرسمية مشروحة: معناها، ومتى تكون إجبارية، وكيف تُملأ. الأرقام (1) و(2) و(3) هي نفس الإحالات المطبوعة أسفل الورقة الرسمية: <span dir="ltr">(1) Obligatoire — إجباري</span> · <span dir="ltr">(2) Cocher la ou les cases — علّم الخانة أو الخانات</span> · <span dir="ltr">(3) Obligatoire dans le cas d'un versement — إجباري في حالة الدفع</span>.</p>
+
+    <details open>
+      <summary>1 · نوع العملية والمبلغ</summary>
+      <div class="body"><table>
+        <tr><th>الخانة</th><td class="fr" dir="ltr">Retrait / Virement / Versement…</td><td><span class="pill req">(2) إجباري التعلیم</span> علّم العملية التي جئت من أجلها: سحب، تحويل من حساب إلى حساب، دفع في حساب CCP، إصدار حوالة، طلب رصيد، طلب دفتر صكوك، كشف عمليات، طلب الرمز السري، أو طلب كشف الهوية البريدية R.I.P. يمكن تعليم أكثر من خانة إذا جمعت عمليتين.</td></tr>
+        <tr><th>رقم إصدار الحوالة</th><td class="fr" dir="ltr">N° d'émission du mandat</td><td><span class="pill cond">عند إصدار حوالة</span> رقم الحوالة البريدية التي ستصدرها. إذا لم يكن عندك، يسلّمه لك مكتب البريد.</td></tr>
+        <tr><th>رقم الحساب + المفتاح</th><td class="fr" dir="ltr">Compte n° / Clé</td><td><span class="pill req">(1) إجباري</span> رقم حسابك الجاري البريدي CCP (10 أرقام) متبوعاً بالمفتاح (رقمان) كما هو مكتوب في دفتر الصكوك أو كشف الهوية البريدية.</td></tr>
+        <tr><th>المبلغ بالأرقام</th><td class="fr" dir="ltr">Montant (en chiffres)</td><td><span class="pill req">(1) إجباري</span> مبلغ العملية بالدينار، مثال: <span dir="ltr">25 000,00</span>. يُترك فارغاً لطلبات الرصيد والكشف والرمز السري.</td></tr>
+        <tr><th>المبلغ بالحروف</th><td class="fr" dir="ltr">Montant en lettres</td><td><span class="pill req">(1) إجباري</span> نفس المبلغ مكتوباً بالحروف كاملاً بالفرنسية، مثال: <span dir="ltr">Vingt-cinq mille dinars algériens</span>. الأداة تكتبه تلقائياً من المبلغ بالأرقام، وراجعه قبل الطباعة.</td></tr>
+        <tr><th>فترة كشف العمليات</th><td class="fr" dir="ltr">Relevé : du … au …</td><td><span class="pill cond">مع كشف العمليات</span> حدّد تاريخ البداية والنهاية للفترة التي تريد كشفها.</td></tr>
+      </table></div>
+    </details>
+
+    <details>
+      <summary>2 · المرسل / الآمر بالدفع — Expéditeur / Donneur d'ordre</summary>
+      <div class="body"><table>
+        <tr><th>اللقب والاسم</th><td class="fr" dir="ltr">Nom / Prénom(s)</td><td><span class="pill req">إجباري</span> اسم صاحب الحساب أو من يقوم بالعملية، كما في بطاقة الهوية تماماً.</td></tr>
+        <tr><th>العنوان</th><td class="fr" dir="ltr">Adresse</td><td>العنوان الكامل: الحي، البلدية، الولاية.</td></tr>
+        <tr><th>الهاتف المحمول</th><td class="fr" dir="ltr">Numéro de portable</td><td>رقم هاتفك ليتصل بك مكتب البريد عند الحاجة، ولربط بعض الخدمات.</td></tr>
+        <tr><th>البريد الإلكتروني</th><td class="fr" dir="ltr">Adresse e-mail</td><td><span class="pill opt">اختياري</span> يُستعمل خاصة مع طلبات الرمز السري وخدمات ECCP.</td></tr>
+      </table></div>
+    </details>
+
+    <details>
+      <summary>3 · المستفيد — Bénéficiaire</summary>
+      <div class="body"><table>
+        <tr><th>حساب المستفيد + المفتاح</th><td class="fr" dir="ltr">Compte n° / Clé</td><td><span class="pill cond">(3) إجباري عند الدفع</span> رقم CCP للشخص أو الجهة التي سيدخل المبلغ في حسابها، في الدفع والتحويل.</td></tr>
+        <tr><th>لقب واسم المستفيد</th><td class="fr" dir="ltr">Nom / Prénom(s)</td><td><span class="pill cond">(3) إجباري عند الدفع</span> كما في هويته أو في كشف هويته البريدية، لتفادي تحويل المبلغ لحساب خاطئ.</td></tr>
+        <tr><th>العنوان والهاتف</th><td class="fr" dir="ltr">Adresse / Portable</td><td>خاصة في إصدار الحوالة، ليصل الإشعار إلى المستفيد ويتسلم مبلغه من مكتب بريده.</td></tr>
+      </table></div>
+    </details>
+
+    <details>
+      <summary>4 · الموضوع والتاريخ والإمضاء وبطاقة الهوية</summary>
+      <div class="body"><table>
+        <tr><th>الموضوع / المراسلة</th><td class="fr" dir="ltr">Motif / Correspondance</td><td>سبب العملية باختصار، مثال: حقوق تسجيل، فاتورة، مساعدة عائلية… يفيد المستفيد ومكتب البريد في تتبع العملية.</td></tr>
+        <tr><th>التاريخ</th><td class="fr" dir="ltr">Date</td><td><span class="pill req">إجباري</span> تاريخ يوم تقديم الاستمارة في مكتب البريد.</td></tr>
+        <tr><th>الإمضاء</th><td class="fr" dir="ltr">Signature (1)</td><td><span class="pill req">(1) إجباري</span> توقيع صاحب الحساب. الطباعة تكتب الاسم، والتوقيع اليدوي بخط اليد يبقى أقوى عند الشباك — وقّع بالقلم فوق الاسم إذا طلب الموظف ذلك.</td></tr>
+        <tr><th>بيانات بطاقة الهوية</th><td class="fr" dir="ltr">P.I : N° / Délivré(e) le / Par</td><td>داخل الإطار المخصص للمؤسسة البريدية: نوع البطاقة ورقمها وتاريخ ومكان إصدارها، يتحقق منها الموظف مع بطاقتك الأصلية.</td></tr>
+        <tr><th>ختم التاريخ وتأشيرة العون</th><td class="fr" dir="ltr">T.A.D / Visa de l'agent payeur</td><td>خاص بمكتب البريد فقط: الختم الدائري بتاريخ اليوم وتوقيع العون المكلف بالدفع. لا تكتب فيه شيئاً.</td></tr>
+        <tr><th>وصل العملية</th><td class="fr" dir="ltr">Reçu de l'opération</td><td>الجزء السفلي بعد الخط المتقطع: تُعاد فيه العملية والمبلغ والاسم ليحتفظ به مكتب البريد أو يُسلَّم لك كإثبات — لذلك تعيد الأداة كتابة نفس المعلومات فيه تلقائياً.</td></tr>
+      </table></div>
+    </details>
+  </section>
+
+  <section class="tips screen-only">
+    <h2>نصائح لطباعة ناجحة على الورقة الرسمية</h2>
+    <div class="tips-grid">
+      <div class="tip"><b>جرّب على ورقة بيضاء أولاً</b>اطبع مرة على ورقة بيضاء عادية، ثم ضعها خلف الورقة الرسمية وارفعهما أمام الضوء: ستظهر الكتابة عبر الورقة وتعرف إن كانت في أماكنها.</div>
+      <div class="tip"><b>إعدادات الطابعة</b>مقاس A4، مقياس 100% بدون « Fit to page »، هوامش صفر، وجودة عادية. ورقة SFP 01 تدخل بنفس اتجاه أي ورقة A4، رأسها نحو الأعلى.</div>
+      <div class="tip"><b>صحّح بالإزاحة لا بإعادة الكتابة</b>إذا نزلت كل الكتابة بسطر واحد مثلاً، حرّك «الإزاحة العمودية» بنفس المقدار وأعد الطباعة — الإزاحة تنطبق على كل الخانات دفعة واحدة.</div>
+      <div class="tip"><b>الورقة الرسمية وحدها تكفي</b>لا تحتاج حبراً ملوناً ولا إعدادات خاصة: المخرج نص فقط، وطابعتك المنزلية بالأبيض والأسود تفي بالغرض — اختر لون الحبر الأسود من الإعدادات.</div>
+    </div>
+  </section>
+
+  <div class="screen-only" style="max-width:1240px;margin:26px auto 0;text-align:center">
+    <button type="button" class="btn-print js-print" style="max-width:520px;width:100%">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      اطبع الكتابة فقط على الورقة الرسمية
+    </button>
+    <p style="color:var(--muted);font-size:.88rem;margin-top:8px">في نافذة الطباعة: A4 · هوامش بدون (None) · مقياس 100%</p>
+  </div>
+
+  <footer class="screen-only">
+    الاستمارة الرسمية: <a href="https://www.poste.dz/uploads/print/sfp01.pdf" target="_blank" rel="noopener">SFP 01 من موقع بريد الجزائر poste.dz</a> — هذه الصفحة أداة كتابة وطباعة فوق تلك الورقة، وليست بديلاً عنها.
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var sheet = $("sheet"), vals = $("vals");
+
+  function fmtDate(v){ // yyyy-mm-dd -> dd/mm/yyyy
+    if(!v) return "";
+    var p = v.split("-"); if(p.length!==3) return v;
+    return p[2]+"/"+p[1]+"/"+p[0];
+  }
+  function fmtMoney(v){
+    if(v===""||v===null) return "";
+    var n = parseFloat(v); if(isNaN(n)) return "";
+    return n.toLocaleString("fr-FR",{minimumFractionDigits:2, maximumFractionDigits:2}) + " DA";
+  }
+
+  /* ---- French number to words ---- */
+  var U=["","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf"];
+  var T=["","","vingt","trente","quarante","cinquante","soixante","soixante","quatre-vingt","quatre-vingt"];
+  function under100(n){
+    if(n<20) return U[n];
+    var t=Math.floor(n/10), r=n%10, base=T[t];
+    if(t===7||t===9){ // soixante-dix / quatre-vingt-dix
+      if(r===1 && t===7) return base+"-et-onze";
+      return base+"-"+U[10+r];
+    }
+    if(r===0) return t===8 ? "quatre-vingts" : base;
+    if(r===1) return base+"-et-un";
+    return base+"-"+U[r];
+  }
+  function under1000(n){
+    var c=Math.floor(n/100), r=n%100, s="";
+    if(c>0) s=(c===1?"cent":U[c]+" cent")+(r===0&&c>1?"s":"");
+    if(r>0) s+=(s?" ":"")+under100(r);
+    return s;
+  }
+  function toWords(n){
+    if(n===0) return "zéro";
+    var parts=[], scales=[[1e9,"milliard"],[1e6,"million"],[1e3,"mille"],[1,""]];
+    for(var i=0;i<scales.length;i++){
+      var div=scales[i][0], name=scales[i][1];
+      if(n>=div){
+        var q=Math.floor(n/div); n%=div;
+        if(name==="mille"){ parts.push(q===1?"mille":under1000(q)+" mille"); }
+        else if(name===""){ parts.push(under1000(q)); }
+        else{ parts.push((q===1?("un "+name):under1000(q)+" "+name+"s") + (n>0 && div>=1e6 ? " " : "")); if(n===0){} }
+      }
+    }
+    return parts.join(" ").replace(/\s+/g," ").trim();
+  }
+  function montantEnLettres(v){
+    var n=parseFloat(v); if(isNaN(n)||v==="") return "";
+    var ent=Math.floor(n), dec=Math.round((n-ent)*100);
+    var s=toWords(ent)+" dinar"+(ent>1?"s":"")+" algérien"+(ent>1?"s":"");
+    if(dec>0) s+=" et "+toWords(dec)+" centime"+(dec>1?"s":"");
+    return s.charAt(0).toUpperCase()+s.slice(1);
+  }
+
+  var lettresManual=false;
+  $("in-montantLettres").addEventListener("input",function(){ lettresManual=true; sync(); });
+
+  var simple = ["mandatNum","compteMain","cleMain","expNom","expPrenom","expAdresse","expTel","expEmail",
+    "benCompte","benCle","benNom","benPrenom","benAdresse","benTel","motif","signature","piPar"];
+  var opLabels = {retrait:"Retrait", virement:"Virement de compte à compte", versement:"Versement CCP",
+    emission:"Émission Mandat", solde:"Demande de solde", carnet:"Commande de carnet",
+    releve:"Relevé des opérations", rip:"Demande R.I.P", code:"Demande code confidentiel CCP"};
+
+  function pf(name){ return vals.querySelector('[data-f="'+name+'"]'); }
+  function setF(name,text){ var el=pf(name); if(el) el.textContent=text||""; }
+
+  function sync(){
+    simple.forEach(function(k){ var inp=$("in-"+k); if(inp) setF(k, inp.value); });
+    setF("montantChiffres", fmtMoney($("in-montantChiffres").value));
+    setF("montantLettres", $("in-montantLettres").value);
+    setF("dateOp", fmtDate($("in-dateOp").value));
+    setF("piDelivre", fmtDate($("in-piDelivre").value));
+    var piType=$("in-piType").value, piNum=$("in-piNum").value;
+    setF("piLine", (piType||piNum) ? ((piType?piType+"  ":"")+(piNum?("N° "+piNum):"")) : "");
+    var du=$("in-releveDu").value, au=$("in-releveAu").value;
+    setF("relevePeriode", (du||au) ? ("du "+fmtDate(du)+"  au "+fmtDate(au)) : "");
+    // operations
+    var chosen=[];
+    document.querySelectorAll("#ops input[type=checkbox]").forEach(function(cb){
+      var mark=vals.querySelector('[data-opmark="'+cb.dataset.op+'"]');
+      if(mark) mark.style.display = cb.checked ? "block" : "none";
+      if(cb.checked) chosen.push(opLabels[cb.dataset.op]);
+    });
+    $("releveDates").classList.toggle("show", $("ops").querySelector('[data-op="releve"]').checked);
+    // receipt mirrors
+    setF("receiptOp", chosen.join("  ·  "));
+    var fullName=(($("in-expNom").value||"")+" "+($("in-expPrenom").value||"")).trim();
+    setF("receiptNom", fullName);
+    setF("receiptMontant", fmtMoney($("in-montantChiffres").value));
+    setF("receiptDate", fmtDate($("in-dateOp").value));
+  }
+
+  $("in-montantChiffres").addEventListener("input",function(){
+    if(!lettresManual) $("in-montantLettres").value = montantEnLettres(this.value);
+    sync();
+  });
+  document.querySelectorAll("#editor input, #editor textarea, #editor select").forEach(function(el){
+    el.addEventListener("input", sync); el.addEventListener("change", sync);
+  });
+
+  /* ---- calibration ---- */
+  var offX=0, offY=0;
+  function applyOffsets(){
+    vals.style.transform="translate("+(offX/210*100)+"%,"+(offY/297*100)+"%)";
+    $("offXVal").textContent=offX+" مم"; $("offYVal").textContent=offY+" مم";
+  }
+  $("offX").addEventListener("input",function(){ offX=parseFloat(this.value); applyOffsets(); });
+  $("offY").addEventListener("input",function(){ offY=parseFloat(this.value); applyOffsets(); });
+  $("fontScale").addEventListener("input",function(){
+    var s=this.value/100;
+    vals.querySelectorAll(".pf").forEach(function(el){
+      if(!el.dataset.baseFs){ el.dataset.baseFs=getComputedStyle(el).fontSize; }
+    });
+    vals.style.fontSize=""; sheet.style.setProperty("--fs", s);
+    vals.querySelectorAll(".pf").forEach(function(el){
+      var base=parseFloat(el.dataset.baseFs)||0;
+      if(base) el.style.fontSize=(base*s)+"px";
+    });
+    $("fontScaleVal").textContent=this.value+"%";
+  });
+  $("inkColor").addEventListener("change",function(){ sheet.style.setProperty("--ink", this.value); });
+  $("toggleGuides").addEventListener("change",function(){ sheet.classList.toggle("hide-guides", !this.checked); });
+  $("toggleDrag").addEventListener("change",function(){ sheet.classList.toggle("drag-on", this.checked); });
+
+  /* ---- drag fields in preview ---- */
+  var dragEl=null, dragStart=null;
+  vals.addEventListener("pointerdown",function(e){
+    if(!sheet.classList.contains("drag-on")) return;
+    var t=e.target.closest(".pf"); if(!t) return;
+    dragEl=t; dragStart={x:e.clientX,y:e.clientY,l:parseFloat(t.style.left)||0,tp:parseFloat(t.style.top)||0};
+    t.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  vals.addEventListener("pointermove",function(e){
+    if(!dragEl||!dragStart) return;
+    var r=sheet.getBoundingClientRect();
+    var dx=(e.clientX-dragStart.x)/r.width*100, dy=(e.clientY-dragStart.y)/r.height*100;
+    dragEl.style.left=(dragStart.l+dx)+"%"; dragEl.style.top=(dragStart.tp+dy)+"%";
+  });
+  vals.addEventListener("pointerup",function(){ dragEl=null; dragStart=null; });
+  vals.addEventListener("pointercancel",function(){ dragEl=null; dragStart=null; });
+
+  /* ---- print ---- */
+  document.querySelectorAll(".js-print").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      sync();
+      window.print();
+    });
+  });
+
+  /* ---- actions ---- */
+  $("btnClear").addEventListener("click",function(){
+    document.querySelectorAll("#editor input, #editor textarea").forEach(function(el){
+      if(el.type==="checkbox") el.checked=false; else el.value="";
+    });
+    document.querySelectorAll("#editor select").forEach(function(el){ el.selectedIndex=0; });
+    lettresManual=false;
+    $("in-dateOp").value=new Date().toISOString().slice(0,10);
+    sync();
+  });
+
+  /* defaults */
+  $("in-dateOp").value=new Date().toISOString().slice(0,10);
+  applyOffsets(); sync();
+})();
+</script>
+</body>
+</html>
